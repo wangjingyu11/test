@@ -1,0 +1,34 @@
+name: Package NetBird Images
+
+on:
+  workflow_dispatch: # 手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull Images
+        run: |
+          docker pull netbirdio/dashboard:latest
+          docker pull netbirdio/signal:latest
+          docker pull netbirdio/management:latest
+          docker pull netbirdio/relay:latest
+          docker pull caddy:latest
+          docker pull coturn/coturn:latest
+
+      - name: Save Images to Tar
+        run: |
+          docker save -o netbird_images.tar \
+            netbirdio/dashboard:latest \
+            netbirdio/signal:latest \
+            netbirdio/management:latest \
+            netbirdio/relay:latest \
+            caddy:latest \
+            coturn/coturn:latest
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: netbird-bundle
+          path: netbird_images.tar
+          retention-days: 1 # 下载完就删，节省空间
